@@ -84,6 +84,20 @@ ${ROUTES.map((r) => `  <url><loc>${site.siteUrl}${r.path}</loc></url>`).join('\n
 write('sitemap.xml', sitemap);
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${site.siteUrl}/sitemap.xml\n`);
 
+// llms.txt (resumen para los buscadores con IA): sale de las mismas rutas, títulos y descripciones que las páginas,
+// así no se queda viejo. Sin importes: los precios viven solo en la tienda.
+const llms = `# ${site.brand}
+
+> ${site.seo.description}
+
+Web: ${site.siteUrl}
+
+## Páginas
+
+${ROUTES.filter((r) => !r.noindex).map((r) => `- [${r.title}](${site.siteUrl}${r.path}): ${r.description}`).join('\n')}
+`;
+write('llms.txt', llms);
+
 fs.rmSync(ssrDir, { recursive: true, force: true });
 
 // Salvaguardas finales sobre lo que se va a publicar.
@@ -105,4 +119,4 @@ if (problems.length) {
   console.error(`El build no se puede publicar:\n${problems.map((p) => `  · ${p}`).join('\n')}`);
   process.exit(1);
 }
-console.log(`Prerenderizadas ${ROUTES.length} páginas + 404, redirecciones (blog y páginas de plan), sitemap.xml y robots.txt.`);
+console.log(`Prerenderizadas ${ROUTES.length} páginas + 404, redirecciones (blog y páginas de plan), sitemap.xml, robots.txt y llms.txt.`);
